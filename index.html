@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Chatbot</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body {
+            background: #0D1117;
+            color: #E6EDF3;
+            font-family: 'Segoe UI', sans-serif;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 700px;
+            height: 90vh;
+            display: flex;
+            flex-direction: column;
+            padding: 20px;
+        }
+
+        h1 {
+            text-align: center;
+            color: #58A6FF;
+            margin-bottom: 20px;
+            font-size: 24px;
+        }
+
+        .chat-box {
+            flex: 1;
+            background: #161B22;
+            border: 1px solid #30363D;
+            border-radius: 10px;
+            padding: 20px;
+            overflow-y: auto;
+            margin-bottom: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .message {
+            padding: 12px 16px;
+            border-radius: 8px;
+            max-width: 80%;
+            line-height: 1.6;
+            font-size: 15px;
+        }
+
+        .user-msg {
+            background: #1F6FEB;
+            color: white;
+            align-self: flex-end;
+        }
+
+        .ai-msg {
+            background: #21262D;
+            color: #E6EDF3;
+            align-self: flex-start;
+            border: 1px solid #30363D;
+        }
+
+        .input-area {
+            display: flex;
+            gap: 10px;
+        }
+
+        input {
+            flex: 1;
+            background: #161B22;
+            border: 1px solid #30363D;
+            border-radius: 8px;
+            padding: 12px 16px;
+            color: #E6EDF3;
+            font-size: 15px;
+            outline: none;
+        }
+
+        input:focus {
+            border-color: #58A6FF;
+        }
+
+        button {
+            background: #1F6FEB;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            padding: 12px 24px;
+            font-size: 15px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        button:hover { background: #388BFD; }
+        button:disabled { background: #21262D; cursor: not-allowed; }
+
+        .typing {
+            color: #8B949E;
+            font-style: italic;
+            font-size: 14px;
+            padding: 8px 16px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🤖 AI Chatbot</h1>
+        
+        <div class="chat-box" id="chatBox">
+            <div class="message ai-msg">
+                Assalam o Alaikum! Main aap ka AI assistant hoon. Kuch bhi poochein! 😊
+            </div>
+        </div>
+
+        <div class="input-area">
+            <input 
+                type="text" 
+                id="userInput" 
+                placeholder="Apna message likhein..."
+                onkeypress="handleKey(event)"
+            />
+            <button id="sendBtn" onclick="sendMessage()">Send</button>
+        </div>
+    </div>
+
+    <script>
+        async function sendMessage() {
+            const input = document.getElementById('userInput');
+            const chatBox = document.getElementById('chatBox');
+            const sendBtn = document.getElementById('sendBtn');
+            
+            const text = input.value.trim();
+            if (!text) return;
+
+            // User message dikhao
+            chatBox.innerHTML += `
+                <div class="message user-msg">${text}</div>
+            `;
+
+            input.value = '';
+            sendBtn.disabled = true;
+
+            // Typing indicator
+            chatBox.innerHTML += `
+                <div class="typing" id="typing">AI likh raha hai...</div>
+            `;
+
+            chatBox.scrollTop = chatBox.scrollHeight;
+
+            try {
+                const response = await fetch('http://127.0.0.1:8000/chat', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ text: text, user: "User" })
+                });
+
+                const data = await response.json();
+
+                // Typing indicator hatao
+                document.getElementById('typing').remove();
+
+                // AI reply dikhao
+                chatBox.innerHTML += `
+                    <div class="message ai-msg">${data.ai_reply}</div>
+                `;
+
+            } catch (error) {
+                document.getElementById('typing').remove();
+                chatBox.innerHTML += `
+                    <div class="message ai-msg" style="color:#F85149">
+                        Error: Server se connection nahi hua!
+                    </div>
+                `;
+            }
+
+            sendBtn.disabled = false;
+            chatBox.scrollTop = chatBox.scrollHeight;
+        }
+
+        function handleKey(event) {
+            if (event.key === 'Enter') sendMessage();
+        }
+    </script>
+</body>
+</html>
